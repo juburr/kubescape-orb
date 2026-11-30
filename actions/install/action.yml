@@ -31,9 +31,9 @@ inputs:
     default: strict
   version:
     description: >
-      Version of Kubescape to install, such as 4.0.15. A leading "v" is
+      Version of Kubescape to install, such as 4.0.21. A leading "v" is
       ignored.
-    default: "4.0.15"
+    default: "4.0.21"
 
 runs:
   using: composite

@@ -235,18 +235,18 @@ workflows:
       - command-test-arm64:
           matrix:
             parameters:
-              version: ["3.0.38", "4.0.15"]
+              version: ["3.0.38", "4.0.21"]
           filters: *filters
-      # 3.0.38 was the default before v0.4.0; 4.0.15 is the current default.
+      # 3.0.38 was the default before v0.4.0; 4.0.21 is the current default.
       - helm-scan-test:
           matrix:
             parameters:
-              version: ["3.0.38", "4.0.15"]
+              version: ["3.0.38", "4.0.21"]
           filters: *filters
       - helm-scan-offline-test:
           matrix:
             parameters:
-              version: ["3.0.38", "4.0.15"]
+              version: ["3.0.38", "4.0.21"]
           filters: *filters
       # The orb must be re-packed for publishing, and saved to the workspace.
       - orb-tools/pack:

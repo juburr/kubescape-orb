@@ -104,7 +104,7 @@ Install Kubescape, then scan your chart. On CircleCI, add the orb to `.circleci/
 version: 2.1
 
 orbs:
-  kubescape: juburr/kubescape-orb@1.1.2
+  kubescape: juburr/kubescape-orb@1.1.3
 
 jobs:
   helm_scan:
@@ -115,7 +115,7 @@ jobs:
       - checkout
       - run: helm package charts/myservice --destination /home/circleci/helm_charts
       - kubescape/install:
-          version: "4.0.15"
+          version: "4.0.21"
       - kubescape/scan_helm_chart:
           chart: /home/circleci/helm_charts/myservice-1.0.0.tgz
           framework: nsa
@@ -143,10 +143,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: helm package charts/myservice --destination helm_charts
-      - uses: juburr/kubescape-orb/actions/install@v1.1.2
+      - uses: juburr/kubescape-orb/actions/install@v1.1.3
         with:
-          version: "4.0.15"
-      - uses: juburr/kubescape-orb/actions/scan_helm_chart@v1.1.2
+          version: "4.0.21"
+      - uses: juburr/kubescape-orb/actions/scan_helm_chart@v1.1.3
         with:
           chart: helm_charts/myservice-1.0.0.tgz
           framework: nsa
@@ -218,7 +218,7 @@ Give `output_file` the extension that matches `output_format` so the report land
 
 v0.4.0 of this orb changed the default Kubescape `version` from 3.0.38 to 4.0.15, a new major version. Pin `version` on the `install` command, as in the [Quick Start](#-quick-start), so Kubescape only changes when you decide to rather than whenever the orb is upgraded.
 
-CI runs `scan_helm_chart` with Kubescape 3.0.38 and 4.0.15 on amd64, and installs and scans with both on arm64, as orb commands on CircleCI and as actions on GitHub's runners. Both versions accept the same flags and framework names. Both exit 0 when controls fail, since this orb doesn't pass a compliance or severity threshold, and exit non-zero on errors: an unknown framework, a failed policy download, or a chart with no resources the framework covers. Differences that matter when moving from 3.x to 4.x:
+CI runs `scan_helm_chart` with Kubescape 3.0.38 and 4.0.21 on amd64, and installs and scans with both on arm64, as orb commands on CircleCI and as actions on GitHub's runners. Both versions accept the same flags and framework names. Both exit 0 when controls fail, since this orb doesn't pass a compliance or severity threshold, and exit non-zero on errors: an unknown framework, a failed policy download, or a chart with no resources the framework covers. Differences that matter when moving from 3.x to 4.x:
 
 | | Kubescape 3.x | Kubescape 4.x |
 | --- | --- | --- |
@@ -239,7 +239,7 @@ Installs Kubescape for Linux on amd64 or arm64, matching the executor's CPU. In 
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `version` | `4.0.15` | Kubescape release to install; a leading `v` is ignored. Pin it so Kubescape only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
+| `version` | `4.0.21` | Kubescape release to install; a leading `v` is ignored. Pin it so Kubescape only changes when you decide to. Values that aren't a release version, such as `latest`, are rejected. |
 | `install_path` | `$HOME/bin` | Absolute path of the directory to install into, writable without root. Created if needed, and added to `PATH` for later steps when it isn't already on it. A leading `~/` is expanded. |
 | `verify_checksums` | `strict` | `strict`, `known_versions` or `false`. See [Checksum Verification](#-checksum-verification). |
 | `caching` | `true` | Cache the verified release between jobs, keyed by version, CPU architecture and home directory. A cached release is verified again before it is installed. |
@@ -271,13 +271,13 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 The [Quick Start](#-quick-start) shows a complete workflow. How they differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.2`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/kubescape-orb/actions/scan_helm_chart@<sha> # v1.1.1`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.3`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/kubescape-orb/actions/scan_helm_chart@<sha> # v1.1.1`.
 - **Environment variables.** The orb expands `$NAME` in its string parameters with the CircleCI CLI, which GitHub's runners don't have, so the actions take values as they are. Use GitHub's expressions instead, such as `output_file: reports/${{ github.sha }}.json`. A leading `~` in `install_path` is still the home directory.
 - **`framework`, `output_format` and `verbose`.** CircleCI checks the orb's enums and boolean before any step runs. The action's inputs are plain strings, which the scan script checks before rendering the chart: `verbose` takes `true` or `false`.
 - **Caching.** `caching` stores the verified release with [`actions/cache`](https://github.com/actions/cache), with the same key ingredients as the orb (Kubescape version, CPU architecture, home directory). The cache is restored before the install and saved right after it, and the release is verified again when restored. It counts toward the repository's GitHub Actions cache storage.
 - **`PATH`.** `install` puts `install_path` on the `PATH` of later steps through `GITHUB_PATH`.
 - **Reports.** As with the orb, the report stays where `output_file` puts it. Keep it with [`actions/upload-artifact`](https://github.com/actions/upload-artifact), or upload a `sarif` report to GitHub code scanning.
-- **Runners.** GitHub-hosted Ubuntu runners include Helm. CI installs and scans with Kubescape 3.0.38 and 4.0.15 on `ubuntu-24.04` and `ubuntu-24.04-arm`, with every output format on amd64, and scans offline with `artifacts_dir`.
+- **Runners.** GitHub-hosted Ubuntu runners include Helm. CI installs and scans with Kubescape 3.0.38 and 4.0.21 on `ubuntu-24.04` and `ubuntu-24.04-arm`, with every output format on amd64, and scans offline with `artifacts_dir`.
 
 The actions are composite actions in [`actions/`](actions), next to the orb's source. Each passes its inputs to the orb's script as environment variables, and [`actions/run_script.sh`](actions/run_script.sh) gives the script what CircleCI would: a `BASH_ENV` file for the values it hands to later steps, which it then passes on through `GITHUB_PATH` and `GITHUB_ENV`.
 
@@ -380,7 +380,7 @@ jobs:
       - image: cimg/base:current-22.04
     steps:
       - kubescape/install:
-          version: "4.0.15"
+          version: "4.0.21"
       # Kubescape 4.x verifies the policies' Sigstore signatures here.
       - run: kubescape download artifacts --output /home/circleci/kubescape-artifacts
       - persist_to_workspace:
@@ -396,7 +396,7 @@ jobs:
           at: /home/circleci
       # Downloads from GitHub; see below for runners with no route to it.
       - kubescape/install:
-          version: "4.0.15"
+          version: "4.0.21"
       - kubescape/scan_helm_chart:
           artifacts_dir: /home/circleci/kubescape-artifacts
           chart: /home/circleci/helm_charts/myservice-1.0.0.tgz
