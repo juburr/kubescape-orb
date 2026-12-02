@@ -6,7 +6,7 @@ usage:
   version: 2.1
 
   orbs:
-    kubescape: juburr/kubescape-orb@1.1.2
+    kubescape: juburr/kubescape-orb@1.1.3
 
   jobs:
     build-images:
@@ -17,7 +17,7 @@ usage:
         - attach_workspace:
             at: /home/circleci/project/helm_charts
         - kubescape/install:
-            version: "4.0.15"
+            version: "4.0.21"
         - kubescape/scan_helm_chart:
             chart: /home/circleci/project/helm_charts/myservice-1.0.0.tgz
             framework: nsa

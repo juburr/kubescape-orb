@@ -30,9 +30,9 @@ parameters:
       verification and is not recommended.
   version:
     type: string
-    default: "4.0.15"
+    default: "4.0.21"
     description: >
-      Version of Kubescape to install, such as 4.0.15. A leading "v" is
+      Version of Kubescape to install, such as 4.0.21. A leading "v" is
       ignored, and environment variables are expanded.
 steps:
   - when:
